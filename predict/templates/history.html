@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>History</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <h2>Smart Diabetes Prediction System</h2>
+
+    <div class="nav-right">
+        <a href="/">Home</a>
+        <span>Welcome, {{ request.user.username }}</span>
+        <a href="/logout/">Logout</a>
+    </div>
+</div>
+
+<!-- 🔥 GRAPH SECTION -->
+<div class="history-container">
+    <h2>Glucose Trend</h2>
+
+    {% if dates %}
+    <div class="chart-box">
+        <canvas id="myChart"></canvas>
+    </div>
+    {% else %}
+    <p style="text-align:center;">No data available for graph</p>
+    {% endif %}
+</div>
+
+<!-- 🔥 DOWNLOAD BUTTON -->
+<div class="history-container" style="text-align:center;">
+    <a href="/download/" class="download-btn">📄 Download Report</a>
+</div>
+<!-- 🔥 HISTORY CARDS -->
+<div class="history-container">
+    <h2>Your Prediction History</h2>
+
+    <div class="history-grid">
+        {% for i in data %}
+        <div class="card">
+            <p><strong>Date:</strong> {{ i.date|date:"d M Y, H:i" }}</p>
+            <p><strong>Glucose:</strong> {{ i.glucose }}</p>
+            <p><strong>BMI:</strong> {{ i.bmi }}</p>
+            <p><strong>Age:</strong> {{ i.age }}</p>
+            <p class="result">{{ i.result }}</p>
+        </div>
+        {% empty %}
+        <p style="text-align:center;">No history available</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- 🔥 CHART SCRIPT -->
+<script>
+    const labels = {{ dates|safe }};
+    const data = {{ glucose|safe }};
+
+    if (labels.length > 0) {
+        const ctx = document.getElementById('myChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Glucose Level',
+                    data: data,
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
